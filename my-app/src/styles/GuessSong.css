@@ -1,0 +1,21 @@
+
+.container {
+    width: 90%;
+    height: 90vh;
+    border: 5px solid white;
+    border-radius: 10%;
+    padding: 10px;
+    margin: 20px;
+}
+
+.sound {
+    display: flex;
+    flex-direction: column;
+    margin: 20px;
+    gap: 15px;
+}
+
+.sound button {
+    flex-direction: column;
+    border-radius: 10px;
+}
