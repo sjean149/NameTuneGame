@@ -1,10 +1,16 @@
 import { useState } from "react";
 import '../styles/home.css'
+import Navbar from "../components/navbar";
 
 import gospelArtists from "../assets/Gospel Harmony in Purple and Gold.png";
 import haitianChurch from "../assets/haitianchurch.webp";
 import chantDesperance from "../assets/chant-desperance.png";
 import pianoHands from "../assets/Playing The Piano Night GIF.gif";
+
+//import GuessSong from "./GuessSong"
+import { Link } from "react-router-dom";
+
+
 
 function Home() {
   const [numberOfTeams, setNumberOfTeams] = useState(2);
@@ -13,7 +19,7 @@ function Home() {
     <>
       <section id="center">
         <div className="hero">
-          
+          <Navbar />
         </div>
         <div className="hero-content">
           <h1>Name that Song</h1>
@@ -30,19 +36,20 @@ function Home() {
 
           <div className="cards-container">
             <section className="song-card">
-              <p>Gospel Music</p>
+              <Link to="./guess/gospel">Gospel Music</Link>
               <img src={gospelArtists} width="170" alt="" />
             </section>
             <section className="song-card">
               <p>Haitian Worship</p>
+              <Link to="./guess/haitian">Haitan Worship</Link>
               <img src={haitianChurch} width="170" alt="" />
             </section>
             <section className="song-card">
-              <p>Chant Desperance</p>
+              <Link to="./guess/chantdesperance">Chant D'esperance</Link>
               <img src={chantDesperance} width="170" alt="" />
             </section>
             <section className="song-card">
-              <p>Instrumental Hymns</p>
+              <Link to="./guess/instrumental">Instrumental Hymns</Link>
               <img src={pianoHands} width="170" alt="" />
             </section>
           </div>

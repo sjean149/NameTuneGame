@@ -1,21 +1,35 @@
 import { useState } from 'react';
 import '../styles/GuessSong.css'
+import { useParams } from 'react-router-dom';
 import { songs } from '../soundClips/chantDesperance/songs';
 
+
 function GuessSong(){
+    const { category } = useParams();
+
     const [roundNumber, setRoundNumber] = useState(1);
     const [songNumber, setSongNumber] = useState(0);
     const [hintNumber, setHintNumber] = useState(0);
+    const [hasAnswer, setHasAnswer] = useState(false);
 
     const currentSong = songs[songNumber];
 
     //Calculate progress percentage for bar
-    const progressValue = songNumber / 8 * 100;
+    const progressValue = (songNumber / songs.length) * 100;
     
     // Move to the next song
     function nextSong() {
         setSongNumber(songNumber + 1);
         setHintNumber(0);
+        setHasAnswer(false);
+    }
+
+    const checkAnswer = (e) => {
+        const tempAnswer = e.target.value.toLowerCase();
+
+        if (currentSong.name.toLowerCase() === tempAnswer) {
+          setHasAnswer(true);
+        }
     }
 
 
@@ -27,8 +41,8 @@ return (
             {/* Game Header */}
             <div className="flex justify-between items-center mb-6">
                 <span className="text-sm font-semibold text-indigo-400 uppercase tracking-widest">
-                    Guess the Tune
-                </span>
+                    Guess the Tune {category} Edition
+                </span>  
 
                 <span className="bg-slate-800 text-slate-300 px-4 py-2 rounded-full text-sm">
                     Round {roundNumber} of 2
@@ -96,10 +110,11 @@ return (
             </section>
 
             {/* Answer Inputs */}
-            <div className="space-y-4 mb-6">
+            <div className="flex gap-2 mb-6">
                 <input
                     type="text"
                     placeholder="Enter Song Name (+1 point)"
+                    onChange={checkAnswer}
                     className="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
 
@@ -111,11 +126,12 @@ return (
             </div>
 
             {/* Answer Button */}
-            <button className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl transition duration-200 mb-8">
-                Submit Answers
+            <button onClick={()=>setHasAnswer(true)} className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl transition duration-200 mb-8">
+                View Answers
             </button>
 
             {/* Answer Reveal */}
+            {hasAnswer &&
             <section className="bg-slate-800 border border-slate-700 rounded-xl p-5 text-center">
 
                 <p className="text-xs uppercase tracking-widest text-slate-400 mb-2">
@@ -138,6 +154,7 @@ return (
                 </button>
 
             </section>
+}
 
         </div>
     </div>
