@@ -1,7 +1,7 @@
 import React from "react";
 import { useState } from "react"
 
-function RoundScreen(roundNum){
+function RoundScreen({}){
     const [round, setRoundNumber] = useState(1);
 
     return(

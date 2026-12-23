@@ -1,11 +1,13 @@
+
 export const songs = [
   {
     songId: "1",
     name: "La voix du Seigneur m’appelle",
     alternativeName: "Jusqu'au bout, je veux te suivre",
     category: "francais",
-    audioLink: "../chantDesperance/pasteur-grégory-toussaint.mp3",
-    startTime: 0,
+    audioLinkLyric: LaVoix,
+    audioLinkInstrumental: 
+    startTime: 1,
   },
   {
     songId: "2",
@@ -17,7 +19,7 @@ export const songs = [
   },
   {
     songId: "3",
-    name: "Lè Jezi mouri sou kalvè",
+    name: "Lè Jezi mouri sou kalve",
     songNumber: "100",
     category: "creole",
     audioLink: "",
