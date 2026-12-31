@@ -1,12 +1,21 @@
+import { useNavigate } from "react-router-dom";
+
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import "../styles/GuessSong.css";
 
-import { songs } from "../soundClips/chantDesperance/songs";
+import { songs as chantDesperanceSongs } from "../soundClips/chantDesperance/chantDesperance";
+import { songs as ccmSongs } from "../soundClips/CCM/ccm";
+import { songs as gospelSongs } from "../soundClips/gospel/gospel";
+
 import TeamCard from "../components/teamCard";
 
+
 function GuessSong() {
-  const { category, teams } = useParams();
+  const { category, teams, songNumberCarry } = useParams();
+
+  //init navigate
+  const navigate = useNavigate();
 
   // Create teams based on the number passed through the URL
   const numberOfTeams = Number(teams);
@@ -18,67 +27,109 @@ function GuessSong() {
 
   // Game states
   const [roundNumber, setRoundNumber] = useState(1);
-  const [songNumber, setSongNumber] = useState(0);
+  const [songNumber, setSongNumber] = useState(Number(songNumberCarry) || 0);
   const [hintNumber, setHintNumber] = useState(0);
-  const [hasAnswer, setHasAnswer] = useState(false);
+  const [isCorrect, setIsCorrect] = useState(false); 
+  const [checkAnswerVar, setCheckAnswerVar] = useState(false);
   const [showAnswers, setShowAnswers] = useState(false);
+
+  console.log(`song number carry + ${songNumberCarry}`);
+  console.log(`song number ${songNumber}`);
 
   // Answer inputs
   const [songGuess, setSongGuess] = useState("");
   const [artistGuess, setArtistGuess] = useState("");
 
+  const songs = chooseSongs(category ?? "");
   const currentSong = songs[songNumber];
 
-  const progressValue = (songNumber / songs.length) * 100;
+  const maxSongs = teams === "4" || teams === "5" ? 20 : 18;
+  const progressValue = (songNumber / maxSongs) * 100;
+
+  function chooseSongs(category: string) {
+    switch (category.toLowerCase()) {
+      case "gospel":
+        return gospelSongs;
+      case "ccm":
+        return ccmSongs;
+      case "chantDesperance":
+        return chantDesperanceSongs;
+      default:
+        return [];
+    }
+  }
 
   // Play a hint for the requested number of second
   useEffect(() => {
     if (!currentSong || hintNumber === 0) return;
 
-  
-      const song = new Audio(currentSong.audioLink);
-      song.currentTime = currentSong.startTime;
-      song.play();
-    
+    const song = new Audio(currentSong.audioLinkLyric);
+    song.currentTime = currentSong.startTime;
+    console.log("current song", currentSong);
 
-   const timer = setTimeout(() => {
-     song.pause();
-   }, hintNumber * 2000);
-  
-    return ()=>{
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let cancelled = false;
+
+    const start = async () => {
+      try {
+        await song.play(); // wait until playback has really started
+        if (cancelled) return;
+        timer = setTimeout(() => song.pause(), hintNumber * 1000);
+      } catch (err) {
+        // pause() or a cleanup interrupted play(): expected, so ignore it
+        if (err.name !== "AbortError") console.error(err );
+      }
+    };
+
+    start();
+
+    return () => {
+      cancelled = true;
       clearTimeout(timer);
-      song.pause()
-    }
-    
+      song.pause(); // stops the old clip when hintNumber or the song changes
+    };
   }, [hintNumber, currentSong]);
 
   // Check song answer
   function checkAnswer() {
-    const tempAnswer = songGuess.trim().toLowerCase();
+    setCheckAnswerVar(true);
+    
+    //trim characters on song and artist guess
+    setSongGuess(songGuess.trim().toLowerCase().replace(/[^a-zA-Z0-9]/g, ""));
+    setArtistGuess(artistGuess.trim().toLowerCase().replace(/[^a-zA-Z0-9]/g, ""));
 
-    const songName = currentSong.name?.toLowerCase();
-    const songAlt = currentSong.alternativeName?.toLowerCase();
+    const songName = currentSong.name
+      ?.toLowerCase();
 
-    if (tempAnswer === songName || tempAnswer === songAlt) {
-      setHasAnswer(true);
+    if (songGuess === songName.replace(/[^a-zA-Z0-9]/g, "")) {
+      setIsCorrect(true);
+      
+    } else {
+      setIsCorrect(false);
     }
   }
 
   // Move to next song
   function nextSong() {
-    if (songNumber < songs.length - 1) {
+    if (songNumber < maxSongs - 1) {
       const nextNumber = songNumber + 1;
 
       setSongNumber(nextNumber);
 
-      // Start a new round after every 8 songs
-      if (nextNumber % 8 === 0) {
-        setRoundNumber((prev) => prev + 1);
+      const isNewRound =
+        (maxSongs !== 20 && nextNumber % 6 === 0) ||
+        (maxSongs === 20 && nextNumber % 5 === 0);
+
+      if (isNewRound) {
+        const nextRound = roundNumber + 1;
+        setRoundNumber(nextRound);
+        navigate(`/guess/${category}/${teams}/${songNumber}/round/${nextRound}`);
       }
 
       // Reset game states
       setHintNumber(0);
-      setHasAnswer(false);
+      setIsCorrect(false);
+      setCheckAnswerVar(false);
       setShowAnswers(false);
       setSongGuess("");
       setArtistGuess("");
@@ -98,7 +149,7 @@ function GuessSong() {
         <aside className="w-full md:w-64 lg:w-72 shrink-0">
           <h2 className="text-xl font-bold mb-4">Scoreboard</h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-3">
+          <div className="flex flex-row flex-wrap md:flex-col gap-3 items-center">
             {teamsArr.map((team) => (
               <TeamCard key={team.id} id={team.id} name={team.name} />
             ))}
@@ -167,23 +218,24 @@ function GuessSong() {
                 Hints used: {hintNumber}
               </p>
 
-              {/* ANSWER INPUTS */}
-              <div className="max-w-md mx-auto space-y-4">
-                <input
-                  type="text"
-                  placeholder="Song name"
-                  value={songGuess}
-                  onChange={(e) => setSongGuess(e.target.value)}
-                  className="w-full p-3 rounded-lg bg-slate-800 border border-slate-600 text-white"
-                />
-
-                <input
-                  type="text"
-                  placeholder="Artist name"
-                  value={artistGuess}
-                  onChange={(e) => setArtistGuess(e.target.value)}
-                  className="w-full p-3 rounded-lg bg-slate-800 border border-slate-600 text-white"
-                />
+              <div className="flex-col">
+                {/* ANSWER INPUTS */}
+                <div className="flex flex-col md:flex-row gap-3 m-2 w-full">
+                  <input
+                    type="text"
+                    placeholder="Song name"
+                    onChange={(e) => setSongGuess(e.target.value)}
+                    className={`flex-1 p-3 rounded-lg border border-slate-600 text-white ${checkAnswerVar ? (isCorrect ? "animate-[bounce_1s_1 bg-green-600" : "bg-red-600") : "bg-slate-800"}`}
+                  />
+                  {category != "chantdesperance" && (
+                    <input
+                      type="text"
+                      placeholder="Artist name"
+                      onChange={(e) => setArtistGuess(e.target.value)}
+                      className="flex-1 p-3 rounded-lg bg-slate-800 border border-slate-600 text-white"
+                    />
+                  )}
+                </div>
 
                 <button
                   onClick={checkAnswer}
@@ -192,13 +244,6 @@ function GuessSong() {
                   Submit Answer
                 </button>
               </div>
-
-              {/* CORRECT ANSWER */}
-              {hasAnswer && (
-                <p className="text-green-400 font-bold mt-6">
-                  Correct! The song is {currentSong.name}.
-                </p>
-              )}
 
               {/* VIEW ANSWERS */}
               <button

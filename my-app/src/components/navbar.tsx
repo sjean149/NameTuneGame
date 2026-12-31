@@ -1,22 +1,24 @@
-
-
-export default function Navbar(){
+export default function Navbar() {
   return (
-    
-<nav class="bg-neutral-primary fixed w-full z-20 top-0 start-0 border-b border-default ">
-  <div class="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto p-4">
-    
-    
-    <div class="hidden md:block md:w-auto" id="navbar-default">
-      <ul class="font-medium flex flex-col p-4 md:p-0 mt-4 border border-default rounded-base bg-neutral-secondary-soft md:flex-row md:space-x-8 rtl:space-x-reverse md:mt-0 md:border-0 md:bg-neutral-primary">
-        <li>
-          <a href="#" class="block py-2 px-3 text-white bg-brand rounded md:bg-transparent md:text-fg-brand md:p-0" aria-current="page">Home</a>
-        </li>   
-      </ul>
-    </div>
-    
-  </div>
-</nav>
-
-  )
+    <nav className="bg-violet-400 opacity-100  sticky w-full top-0 border-b border-default">
+      <div className="max-w-7xl flex items-center justify-center mx-auto p-4">
+        <a href="/" className="text-white hover:text-blue-400">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            strokeWidth={1.5}
+            stroke="currentColor"
+            className="w-7 h-7"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="m2.25 12 8.954-8.955a1.125 1.125 0 0 1 1.592 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75"
+            />
+          </svg>
+        </a>
+      </div>
+    </nav>
+  );
 }
